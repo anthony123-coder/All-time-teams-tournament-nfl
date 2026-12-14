@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>NFL All-Time Squad Tournament</title>
+<meta name="claude:search" content="A football what-if tournament game. Every NFL team enters its three best seasons as 53-man squads, 96 in all, into a seeded single-elimination bracket. Sim games one at a time or whole rounds, follow a favorite squad and set its game plan, and open any squad to see its roster. Similar to a fantasy dream-team bracket.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#14181f;--mut:#667085;--ac:#0b5fff;--ok:#12805c;--bd:#e2e5ea;--gold:#b7791f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1218;--card:#181c25;--tx:#e8ebf0;--mut:#98a2b3;--ac:#5b92ff;--ok:#3ccf9a;--bd:#2a3040;--gold:#f6c453;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1218;--card:#181c25;--tx:#e8ebf0;--mut:#98a2b3;--ac:#5b92ff;--ok:#3ccf9a;--bd:#2a3040;--gold:#f6c453;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:4px 0 2px}h2{font-size:16px;margin:16px 0 8px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin:8px 0}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px}
+select,button{font:inherit;padding:9px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+select{width:100%}
+button{background:var(--ac);color:#fff;border:0;font-weight:600;cursor:pointer}
+button.g{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.r{display:flex;align-items:center;gap:8px;padding:5px 0}
+.r a{flex:1;cursor:pointer;min-width:0}
+.r .sd{color:var(--mut);font-size:12px;width:30px}.r .m{color:var(--mut);font-size:12px}
+.r b{width:30px;text-align:right}.r.w{font-weight:700}.r.w b{color:var(--ok)}
+.r+.r{border-top:1px dashed var(--bd)}
+.ch{background:var(--card);border:2px solid var(--gold);border-radius:14px;padding:14px;text-align:center;margin:10px 0}
+.ch h2{color:var(--gold);margin:0 0 4px;font-size:20px}
+.pg{display:grid;grid-template-columns:44px 1fr 28px;gap:6px;align-items:center;font-size:13px;margin:3px 0}
+.pb{height:8px;border-radius:4px;background:var(--bd);overflow:hidden}.pb i{display:block;height:100%;background:var(--ac)}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:5}
+#ov .sh{background:var(--card);width:100%;max-width:640px;max-height:85%;overflow:auto;border-radius:16px 16px 0 0;padding:16px calc(16px + env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px))}
+details summary{cursor:pointer;font-weight:600;padding:4px 0}
+.sm{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--bd);white-space:nowrap}th{color:var(--mut);font-weight:600}th:first-child,td:first-child{text-align:left}.sc{overflow-x:auto}
+</style></head><body><main>
+<h1>All-Time Squad Tournament</h1>
+<p class="sub">Every team&rsquo;s 3 best seasons, each a 53-man squad, in one bracket.</p>
+<div id="app"></div></main>
+<div id="ov" onclick="if(event.target===this)this.style.display='none'"><div class="sh" id="sh"></div></div>
+<script>
+const D=[
+["Arizona Cardinals","ARI",[[2015,"13-3",88,82,"Palmer, Peterson, Fitzgerald"],[2008,"9-7",84,70,"Warner, Fitzgerald, Boldin"],[1948,"11-1",82,80,"Trippi, Christman"]]],
+["Atlanta Falcons","ATL",[[1998,"14-2",83,82,"Chandler, Anderson, Buchanan"],[2012,"13-3",87,78,"Ryan, White, Gonzalez"],[2016,"11-5",94,68,"Ryan, Jones, Freeman"]]],
+["Baltimore Ravens","BAL",[[2000,"12-4",72,98,"Ray Lewis, Sharper, Sam Adams"],[2019,"14-2",94,80,"Lamar Jackson, Ingram, Humphrey"],[2006,"13-3",76,94,"Lewis, Reed, Suggs"]]],
+["Buffalo Bills","BUF",[[1990,"13-3",95,80,"Kelly, Thomas, Reed"],[1991,"13-3",96,79,"Kelly, Thomas, Bruce Smith"],[2020,"13-3",93,78,"Allen, Diggs"]]],
+["Carolina Panthers","CAR",[[2015,"15-1",87,90,"Newton, Kuechly, Olsen"],[2003,"11-5",78,87,"Delhomme, Peppers, Smart"],[1996,"12-4",80,91,"Collins, Lathon, Greene"]]],
+["Chicago Bears","CHI",[[1985,"15-1",85,99,"Payton, McMahon, Singletary, Dent"],[1963,"11-1-2",78,93,"Ditka, Bill George, Atkins"],[2006,"13-3",80,91,"Grossman, Urlacher, Briggs"]]],
+["Cincinnati Bengals","CIN",[[1988,"12-4",91,78,"Esiason, Munoz, Woods"],[2015,"12-4",88,82,"Dalton, Green, Burfict"],[2005,"11-5",90,74,"Palmer, Johnson, Houshmandzadeh"]]],
+["Cleveland Browns","CLE",[[1964,"10-3-1",85,82,"Jim Brown, Ryan, Collins"],[1986,"12-4",87,80,"Kosar, Mack, Newsome"],[1954,"9-3",91,85,"Graham, Groza, Lavelli"]]],
+["Dallas Cowboys","DAL",[[1992,"13-3",94,92,"Aikman, Emmitt, Irvin, Haley"],[1995,"12-4",96,88,"Aikman, Emmitt, Deion, Woodson"],[1977,"12-2",85,95,"Staubach, Dorsett, Randy White"]]],
+["Denver Broncos","DEN",[[1998,"14-2",98,85,"Elway, Terrell Davis, Sharpe"],[2013,"13-3",99,72,"Manning, Thomas, Decker"],[1997,"12-4",94,82,"Elway, Davis, Atwater"]]],
+["Detroit Lions","DET",[[1962,"11-3",80,94,"Schmidt, Night Train Lane, Karras"],[1991,"12-4",90,78,"Barry Sanders, Peete, Spielman"],[2023,"12-5",90,76,"Goff, St. Brown, LaPorta"]]],
+["Green Bay Packers","GB",[[1962,"13-1",93,92,"Starr, Hornung, Nitschke, Taylor"],[1996,"13-3",90,99,"Favre, Reggie White, LeRoy Butler"],[2011,"15-1",99,66,"Rodgers, Jennings, Nelson"]]],
+["Houston Texans","HOU",[[2012,"12-4",82,90,"Schaub, Foster, Watt, Johnson"],[2018,"11-5",86,80,"Watson, Hopkins"],[2011,"10-6",83,91,"Schaub, Foster, Watt"]]],
+["Indianapolis Colts","IND",[[2009,"14-2",94,82,"Manning, Wayne, Freeney, Mathis"],[2005,"14-2",95,85,"Manning, Harrison, James"],[2007,"13-3",92,91,"Manning, Harrison, Sanders"]]],
+["Jacksonville Jaguars","JAX",[[1999,"14-2",88,94,"Brunell, Fred Taylor, Hardy"],[2017,"10-6",76,94,"Bortles, Ramsey, Campbell"],[2007,"11-5",90,82,"Garrard, Taylor, Jones-Drew"]]],
+["Kansas City Chiefs","KC",[[2022,"14-3",98,80,"Mahomes, Kelce, Chris Jones"],[2018,"12-4",99,70,"Mahomes, Kelce, Hill"],[1969,"11-3",78,96,"Dawson, Buchanan, Bell, Lanier"]]],
+["Las Vegas Raiders","LV",[[1976,"13-1",94,88,"Stabler, Biletnikoff, Hendricks"],[1983,"12-4",90,90,"Plunkett, Marcus Allen, Haynes"],[2002,"11-5",95,78,"Gannon, Rice, Brown, Woodson"]]],
+["Los Angeles Chargers","LAC",[[2006,"14-2",93,85,"Tomlinson, Rivers, Gates, Merriman"],[1994,"11-5",78,90,"Humphries, Seau, Means"],[2009,"13-3",92,80,"Rivers, Jackson, Gates"]]],
+["Los Angeles Rams","LAR",[[1999,"13-3",99,82,"Warner, Faulk, Holt, Bruce"],[2001,"14-2",99,83,"Warner, Faulk, Bruce"],[2018,"13-3",93,88,"Goff, Gurley, Donald"]]],
+["Miami Dolphins","MIA",[[1972,"14-0",90,94,"Csonka, Griese, Buoniconti"],[1984,"14-2",99,74,"Marino, Clayton, Duper"],[1973,"12-2",90,92,"Csonka, Griese, Buoniconti"]]],
+["Minnesota Vikings","MIN",[[1998,"15-1",99,80,"Cunningham, Moss, Carter"],[1969,"12-2",82,97,"Kapp, Page, Eller, Marshall"],[2009,"12-4",90,85,"Favre, Peterson, Allen"]]],
+["New England Patriots","NE",[[2007,"16-0",99,85,"Brady, Moss, Welker, Seymour"],[2004,"14-2",90,92,"Brady, Seymour, Vrabel"],[2016,"14-2",92,90,"Brady, Edelman, Hightower"]]],
+["New Orleans Saints","NO",[[2009,"13-3",98,80,"Brees, Bush, Colston"],[2011,"13-3",99,75,"Brees, Graham, Sproles"],[1987,"12-3",82,92,"Hebert, Mills, Jackson, Swilling"]]],
+["New York Giants","NYG",[[1986,"14-2",88,97,"Simms, Taylor, Carson, Banks"],[1990,"13-3",85,94,"Hostetler, Bavaro, Taylor"],[2007,"10-6",86,88,"E. Manning, Strahan, Tuck"]]],
+["New York Jets","NYJ",[[1968,"11-3",82,85,"Namath, Maynard, Sauer"],[1998,"12-4",88,82,"Testaverde, Martin, Keyshawn"],[2010,"11-5",80,92,"Sanchez, Revis, Holmes"]]],
+["Philadelphia Eagles","PHI",[[2024,"14-3",92,94,"Hurts, Barkley, A.J. Brown, Baun"],[2022,"14-3",96,86,"Hurts, Brown, Sweat"],[2017,"13-3",90,90,"Wentz, Foles, Jenkins, Cox"]]],
+["Pittsburgh Steelers","PIT",[[1978,"14-2",92,96,"Bradshaw, Harris, Lambert, Greene"],[1976,"10-4",85,99,"Greene, Lambert, Ham, Blount"],[2010,"12-4",88,94,"Roethlisberger, Polamalu, Harrison"]]],
+["San Francisco 49ers","SF",[[1984,"15-1",95,96,"Montana, Craig, Lott, Clark"],[1989,"14-2",99,90,"Montana, Rice, Craig, Haley"],[1994,"13-3",99,87,"Young, Rice, Deion, Lott"]]],
+["Seattle Seahawks","SEA",[[2013,"13-3",80,99,"Wilson, Lynch, Sherman, Thomas"],[2005,"13-3",95,80,"Hasselbeck, Alexander, Jones"],[2014,"12-4",88,96,"Wilson, Lynch, Wagner"]]],
+["Tampa Bay Buccaneers","TB",[[2002,"12-4",80,99,"Johnson, Brooks, Sapp, Lynch"],[2020,"11-5",92,88,"Brady, Evans, Gronkowski"],[1979,"10-6",70,91,"Williams, Selmon, Wilder"]]],
+["Tennessee Titans","TEN",[[2008,"13-3",82,93,"Collins, Johnson, Haynesworth"],[1999,"13-3",85,90,"McNair, George, Wycheck"],[2020,"11-5",92,70,"Tannehill, Henry, Brown"]]],
+["Washington Commanders","WAS",[[1991,"14-2",96,92,"Rypien, Monk, Byner, Clark"],[1983,"14-2",97,85,"Theismann, Riggins, Monk"],[1987,"11-4",90,84,"Williams, Clark, Sanders"]]]
+];
+const STR={Balanced:{s:1,m:0},Aggressive:{s:1.5,m:2},Conservative:{s:.65,m:-2}};
+let view="game",S=[],pool=[],alive=[],rd=null,hist=[],mine=null,champ=null,strat="Balanced",phase="setup",mode="96";
+const $=id=>document.getElementById(id);
+D.forEach(([t,a,ss])=>ss.forEach(s=>S.push({id:a+s[0],t,a,y:s[0],r:s[1],o:s[2],d:s[3],st:s[4],ovr:(s[2]+s[3])/2})));
+const byId=id=>S.find(s=>s.id===id);
+function rn(){return Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random())}
+function setup(){
+ let h=`<div class="card"><label>Format</label><select id="mode"><option value="96">All 96 squads (top 32 seeds get a first-round bye)</option><option value="32">Best season per team (32 squads)</option></select>
+ <label>Follow a squad (optional, you set its game plan)</label><select id="mine"><option value="">None</option>`;
+ D.forEach(([t,a,ss])=>{h+=`<optgroup label="${t}">`+ss.map(s=>`<option value="${a+s[0]}">${s[0]} ${t} (${s[1]})</option>`).join("")+`</optgroup>`});
+ $("app").innerHTML=h+`</select><div class="bar"><button onclick="start()">Start tournament</button></div></div>`;
+}
+function start(){
+ mode=$("mode").value;mine=$("mine").value||null;
+ let p=[...S];
+ if(mode==="32"){p=D.map(([t,a])=>S.filter(s=>s.a===a).sort((x,y)=>y.ovr-x.ovr)[0])}
+ p.sort((x,y)=>y.ovr-x.ovr||y.o-x.o);p.forEach((s,i)=>s.seed=i+1);
+ S.forEach(s=>{s.w=0;s.l=0;s.pf=0;s.pa=0});pool=p;alive=[...p];hist=[];champ=null;phase="play";view="game";
+ if(mine&&!pool.find(s=>s.id===mine))mine=null;
+ nextRound();
+}
+function nextRound(){
+ const n=alive.length;
+ if(n===1){champ=alive[0];rd=null;render();return}
+ const P=2**Math.floor(Math.log2(n));
+ const g=n===P?n/2:n-P, b=n-2*g;
+ const byes=alive.slice(0,b),pl=alive.slice(b),games=[];
+ for(let i=0;i<g;i++)games.push({a:pl[i],b:pl[pl.length-1-i]});
+ const adv=g+b;
+ rd={name:({1:"Championship",2:"Semifinals",4:"Quarterfinals"})[adv]||"Round of "+n,games,byes};
+ render();
+}
+function play(g){
+ const m=(x,y)=>{let sd=1,mb=0;if(x.id===mine){sd=STR[strat].s;mb=STR[strat].m}
+  return Math.max(0,Math.round(22+.38*(x.o-y.d)+.08*(x.ovr-y.ovr)+mb+rn()*7*sd))};
+ g.sa=m(g.a,g.b);g.sb=m(g.b,g.a);g.ot=false;
+ if(g.sa===g.sb){g.ot=true;const pa=.5+(g.a.ovr-g.b.ovr)/60;if(Math.random()<pa)g.sa+=3;else g.sb+=3}
+ g.w=g.sa>g.sb?g.a:g.b;
+ const L=g.w===g.a?g.b:g.a;g.w.w++;L.l++;g.a.pf+=g.sa;g.a.pa+=g.sb;g.b.pf+=g.sb;g.b.pa+=g.sa;
+ const bx=(x,y,sx)=>{const tot=Math.max(150,Math.round(300+sx*5+(x.o-y.d)*2.2+rn()*35)),ps=Math.round(tot*(.5+Math.random()*.18));return{tot,pass:ps,rush:tot-ps,fd:Math.max(6,Math.round(tot/16+rn()*2)),to:Math.max(0,Math.round(1.4+(y.d-x.o)*.03+rn()*1.1)),sk:Math.max(0,Math.round(2.4+(x.d-y.o)*.05+rn()))}};
+ const A=bx(g.a,g.b,g.sa),B=bx(g.b,g.a,g.sb);
+ const ta=Math.min(36,Math.max(24,30+(g.sa-g.sb)*.12+rn()*2)),tf=t=>{const m=Math.floor(t),s=Math.round((t-m)*60);return m+":"+String(s%60).padStart(2,"0")};
+ A.top=tf(ta);B.top=tf(60-ta);g.bs={a:A,b:B};
+ const ss=g.w.st.split(", ");g.mvp=ss[Math.floor(Math.random()*ss.length)];
+}
+function simNext(){const g=rd.games.find(x=>!x.w);if(g){play(g);render()}}
+function simRound(){rd.games.forEach(g=>{if(!g.w)play(g)});render()}
+function advance(){
+ hist.push(rd);
+ alive=[...rd.games.map(g=>g.w),...rd.byes].sort((x,y)=>x.seed-y.seed);
+ nextRound();
+}
+function simAll(){
+ while(!champ){rd.games.forEach(g=>{if(!g.w)play(g)});advance()}
+}
+const nm=s=>(s.id===mine?"★ ":"")+s.y+" "+s.t;
+function row(s,sc,w){return `<div class="r ${w?"w":""}"><span class="sd">#${s.seed}</span><a onclick="show('${s.id}')">${nm(s)}</a><span class="m">${s.r} · ${Math.round(s.ovr)}</span><b>${sc??""}</b></div>`}
+function gameHTML(g){
+ const d=!!g.w;
+ return `<div class="card">${row(g.a,d?g.sa:"",d&&g.w===g.a)}${row(g.b,d?g.sb:"",d&&g.w===g.b)}${g.ot?'<div class="sm">Final / OT</div>':""}${d?boxHTML(g):""}</div>`;
+}
+function render(){
+ if(phase==="setup"){setup();return}
+ if(view==="stats"){statsHTML();return}
+ let h="";
+ if(champ){
+  h+=`<div class="ch"><h2>🏆 ${champ.y} ${champ.t}</h2><div>${champ.r} season · OFF ${champ.o} · DEF ${champ.d}</div><div class="sm">${champ.st}</div>${champ.id===mine?'<div style="margin-top:6px">Your squad won it all!</div>':""}</div>`;
+ } else {
+  const done=rd.games.every(g=>g.w),left=rd.games.filter(g=>!g.w).length;
+  h+=`<h2>${rd.name} <span class="sm">· ${alive.length} squads left</span></h2>`;
+  if(mine&&alive.find(s=>s.id===mine)){
+   h+=`<div class="card"><label style="margin:0 0 3px">Game plan for ${nm(byId(mine))}</label><select onchange="strat=this.value">${Object.keys(STR).map(k=>`<option ${k===strat?"selected":""}>${k}</option>`).join("")}</select><div class="sm">Aggressive: bigger swings. Conservative: lower variance.</div></div>`;
+  } else if(mine){h+=`<div class="card sm">Your squad was eliminated.</div>`}
+  h+=`<div class="bar">`+(done?`<button onclick="advance()">Next round</button>`:`<button onclick="simNext()">Sim next game</button><button class="g" onclick="simRound()">Sim round (${left})</button>`)+`<button class="g" onclick="simAll()">Sim all</button></div>`;
+  h+=rd.games.map(gameHTML).join("");
+  if(rd.byes.length)h+=`<details class="card"><summary>${rd.byes.length} squads with a bye</summary>${rd.byes.map(s=>row(s,"",false)).join("")}</details>`;
+ }
+ h+=`<div class="bar"><button class="g" onclick="view='stats';render()">Team stats</button><button class="g" onclick="phase='setup';render()">New tournament</button></div>`;
+ if(hist.length){h+=`<h2>Past rounds</h2>`+hist.slice().reverse().map(r=>`<details class="card"><summary>${r.name}</summary>${r.games.map(g=>`<div class="r"><a onclick="show('${g.a.id}')" style="${g.w===g.a?"font-weight:700":"color:var(--mut)"}">${g.a.y} ${g.a.a}</a><b>${g.sa}</b><span class="sm">–</span><b>${g.sb}</b><a onclick="show('${g.b.id}')" style="text-align:right;${g.w===g.b?"font-weight:700":"color:var(--mut)"}">${g.b.y} ${g.b.a}</a></div>${boxHTML(g)}`).join("")}</details>`).join("")}
+ h+=`<h2>All seeds</h2><details class="card"><summary>${pool.length} squads</summary>${pool.map(s=>row(s,"",false)).join("")}</details>`;
+ $("app").innerHTML=h;
+}
+function boxHTML(g){
+ const A=g.bs.a,B=g.bs.b,t=(l,x,y)=>`<tr><td>${l}</td><td>${x}</td><td>${y}</td></tr>`;
+ return `<details><summary class="sm">Box score</summary><div class="sc"><table><tr><th></th><th>${g.a.y} ${g.a.a}</th><th>${g.b.y} ${g.b.a}</th></tr>`+t("Total yards",A.tot,B.tot)+t("Passing yards",A.pass,B.pass)+t("Rushing yards",A.rush,B.rush)+t("First downs",A.fd,B.fd)+t("Turnovers",A.to,B.to)+t("Sacks made",A.sk,B.sk)+t("Time of poss.",A.top,B.top)+`</table></div><div class="sm" style="margin-top:4px">Star of the game: ${g.mvp} (${g.w.y} ${g.w.a})</div></details>`;
+}
+function statsHTML(){
+ const pp=(a,n)=>n?(a/n).toFixed(1):"–";
+ let h=`<div class="bar"><button class="g" onclick="view='game';render()">← Back</button></div><h2>Franchise stats</h2><div class="sm">Each team&rsquo;s squads combined, this tournament only.</div>`;
+ const F={};
+ pool.forEach(s=>{const f=F[s.a]||(F[s.a]={a:s.a,t:s.t,n:0,w:0,l:0,pf:0,pa:0,al:0});f.n++;f.w+=s.w;f.l+=s.l;f.pf+=s.pf;f.pa+=s.pa;if(alive.includes(s))f.al++});
+ const fr=Object.values(F).sort((x,y)=>y.w-x.w||(y.pf-y.pa)-(x.pf-x.pa));
+ h+=`<div class="sc"><table><tr><th>Team</th><th>Alive</th><th>W-L</th><th>PF</th><th>PA</th><th>Diff</th><th>PPG</th></tr>`+fr.map(f=>{const g=f.w+f.l,d=f.pf-f.pa;return `<tr><td>${f.t}</td><td>${f.al}/${f.n}</td><td>${f.w}-${f.l}</td><td>${f.pf}</td><td>${f.pa}</td><td>${d>0?"+":""}${d}</td><td>${pp(f.pf,g)}</td></tr>`}).join("")+`</table></div>`;
+ h+=`<h2>Squad stats</h2><div class="sc"><table><tr><th>Squad</th><th>W-L</th><th>PF</th><th>PA</th><th>PPG</th><th>PAPG</th><th></th></tr>`;
+ h+=[...pool].sort((x,y)=>y.w-x.w||(y.pf-y.pa)-(x.pf-x.pa)||x.seed-y.seed).map(s=>{const g=s.w+s.l;return `<tr><td><a onclick="show('${s.id}')" style="cursor:pointer">${s.id===mine?"★ ":""}${s.y} ${s.a}</a></td><td>${s.w}-${s.l}</td><td>${s.pf}</td><td>${s.pa}</td><td>${pp(s.pf,g)}</td><td>${pp(s.pa,g)}</td><td>${champ===s?"🏆":alive.includes(s)?"✓":""}</td></tr>`}).join("");
+ $("app").innerHTML=h+`</table></div><div class="sm" style="margin-top:6px">✓ still alive · 🏆 champion</div>`;
+}
+function hs(str){let x=0;for(const c of str)x=(x*31+c.charCodeAt(0))>>>0;return x}
+function show(id){
+ const s=byId(id);let k=hs(id);
+ const G=[["QB",3,"o"],["RB",4,"o"],["WR",6,"o"],["TE",3,"o"],["OL",9,"o"],["DL",9,"d"],["LB",7,"d"],["CB",5,"d"],["S",4,"d"],["K/P/LS",3,"m"]];
+ let h=`<h2 style="margin-top:0">${s.y} ${s.t}</h2><div class="sm">${s.r} · OFF ${s.o} · DEF ${s.d}${s.seed?" · seed #"+s.seed:""}</div><p>Stars: ${s.st}</p><div class="sm" style="margin-bottom:6px">53-man roster by position group</div>`;
+ G.forEach(([n,c,t])=>{k=(k*1103515245+12345)>>>0;const base=t==="o"?s.o:t==="d"?s.d:(s.o+s.d)/2;const v=Math.max(50,Math.min(99,Math.round(base+(k%7)-3)));
+  h+=`<div class="pg"><span>${n} ×${c}</span><div class="pb"><i style="width:${v}%"></i></div><b>${v}</b></div>`});
+ h+=`<div class="bar"><button class="g" onclick="$('ov').style.display='none'">Close</button></div>`;
+ $("sh").innerHTML=h;$("ov").style.display="flex";
+}
+render();
+</script></body></html>
